@@ -32,7 +32,7 @@ class Widgets_Related_Related extends Widgets_Abstract
         $keywords     = $this->_prepareKeywords($this->_toasterOptions['metaKeywords']);
         $currPageId   = $this->_toasterOptions['id'];
         $related      = array();
-        if (sizeof($keywords) >= sizeof($keywordCount)) {
+        if (count($keywords) >= (int) $keywordCount) {
             $pages = Application_Model_Mappers_PageMapper::getInstance()->fetchAll('id != ' . $currPageId);
             foreach ($pages as $page) {
                 $pageKeywords = $this->_prepareKeywords($page->getMetaKeywords());
