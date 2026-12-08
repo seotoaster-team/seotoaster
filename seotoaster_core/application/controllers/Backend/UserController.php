@@ -98,7 +98,9 @@ class Backend_UserController extends Zend_Controller_Action {
                     $notifyNewUser = true;
                 }
 
-                $data['enabledMfa'] = $notFilteredData['enabledMfa'];
+                $data['enabledMfa'] = isset($notFilteredData['enabledMfa'])
+                    ? $notFilteredData['enabledMfa']
+                    : null;
 
                 $this->_processUser($data, $userId);
                 if ($oldUserEmailAddress !== $data['email'] && !empty($userId)) {
