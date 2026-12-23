@@ -125,6 +125,10 @@ class Api_Toaster_Users extends Api_Service_Abstract
                 foreach ($data as $attribute => $value) {
                     $setter = 'set' . ucfirst(strtolower($attribute));
 
+                    if (strcasecmp($setter, 'setId') === 0) {
+                        continue;
+                    }
+
                     if (strcasecmp($setter, 'setRoleId') === 0) {
                         if (!$canChangeRole) {
                             continue;
