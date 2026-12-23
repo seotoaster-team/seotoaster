@@ -113,14 +113,49 @@ class Api_Toaster_Users extends Api_Service_Abstract
                     }
                 }
 
+                $currentUser = $this->_sessionHelper->getCurrentUser();
+
+                $canChangeRole = $currentUser && in_array($currentUser->getRoleId(), array(
+                        Tools_Security_Acl::ROLE_ADMIN,
+                        Tools_Security_Acl::ROLE_SUPERADMIN
+                    ), true);
+
+                $originalRoleId = $user->getRoleId();
+
                 foreach ($data as $attribute => $value) {
                     $setter = 'set' . ucfirst(strtolower($attribute));
+
+                    if (strcasecmp($setter, 'setId') === 0) {
+                        continue;
+                    }
+
+                    if (strcasecmp($setter, 'setRoleId') === 0) {
+                        if (!$canChangeRole) {
+                            continue;
+                        }
+
+                        if ($currentUser->getRoleId() === Tools_Security_Acl::ROLE_ADMIN) {
+                            if ($value === Tools_Security_Acl::ROLE_SUPERADMIN) {
+                                continue;
+                            }
+
+                            if ($originalRoleId === Tools_Security_Acl::ROLE_SUPERADMIN) {
+                                continue;
+                            }
+                        }
+                    }
+
                     if (method_exists($user, $setter)) {
                         $user->$setter($value);
                     } else {
                         $user->setAttribute($attribute, $value);
                     }
                 }
+
+                if (!$canChangeRole) {
+                    $user->setRoleId($originalRoleId);
+                }
+
                 $user->setPassword(false);
                 Application_Model_Mappers_UserMapper::getInstance()->save($user);
                 $mailWatchdog = new Tools_Mail_Watchdog(array(
