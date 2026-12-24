@@ -100,6 +100,7 @@ class Backend_ContentController extends Zend_Controller_Action {
 	}
 
     public function ajaxcontentAction() {
+        $this->_helper->response->success('');
         $currentPage =  Application_Model_Mappers_PageMapper::getInstance()->find($this->getRequest()->getParam('pageId'));
         $currentPage = ($currentPage == null) ? array() : $currentPage->toArray();
         $parseContent = new Tools_Content_Parser('{$' . $this->getRequest()->getParam('widget') . '}', $currentPage, array('websiteUrl'   => $this->_helper->website->getUrl()));
